@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CyberShield – Intelligent Password Strength Analyzer</title>
+<meta name="description" content="Analyze password strength locally, generate secure passwords, and check breaches with k-anonymity.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#checker">Skip to password checker</a>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="#home" aria-label="CyberShield home">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path d="M16 2 4 7v8c0 7.5 5 13 12 15 7-2 12-7.5 12-15V7z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m10.5 16 4 4 7-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      CyberShield
+    </a>
+    <button class="btn ghost theme-btn" id="themeBtn" type="button" aria-label="Switch to light theme">☀</button>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="navLinks" aria-label="Toggle menu">☰</button>
+    <nav id="navLinks" class="links" aria-label="Main">
+      <a href="#home">Home</a><a href="#checker">Password Checker</a><a href="#generator">Password Generator</a><a href="#tips">Security Tips</a><a href="#audit">Security Audit</a><a href="#about">About</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section id="home" class="hero">
+  <div class="grid-bg" aria-hidden="true"></div>
+  <div class="wrap hero-in">
+    <div>
+      <h1>Protect Your Digital Identity.</h1>
+      <p class="sub">Analyze, strengthen, and secure your passwords with intelligent cybersecurity tools.</p>
+      <a class="btn primary" href="#checker">Check Your Password</a>
+    </div>
+    <div class="vault" aria-hidden="true">
+      <div class="scan"></div>
+      <svg viewBox="0 0 200 230" width="100%"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>
+        <path d="M100 8 18 40v66c0 56 36 96 82 116 46-20 82-60 82-116V40z" fill="rgba(34,211,238,.06)" stroke="url(#g)" stroke-width="3"/>
+        <rect x="68" y="96" width="64" height="50" rx="8" fill="none" stroke="url(#g)" stroke-width="4"/>
+        <path d="M80 96V80a20 20 0 0 1 40 0v16" fill="none" stroke="url(#g)" stroke-width="4"/>
+        <circle cx="100" cy="121" r="6" fill="#22d3ee"/></svg>
+      <p class="vault-cap" id="heroTicker">0 guesses tried · 0 passwords stored</p>
+    </div>
+  </div>
+</section>
+
+<section id="checker" class="sec">
+  <div class="wrap">
+    <h2>Password strength checker</h2>
+    <div class="glass">
+      <label for="pw" class="lbl">Type a password to analyze</label>
+      <div class="field">
+        <input id="pw" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Start typing…" aria-describedby="privacy">
+        <button class="btn ghost" id="toggle" type="button" aria-pressed="false">Show</button>
+        <button class="btn ghost" id="clear" type="button">Clear</button>
+      </div>
+      <p class="privacy" id="privacy">🔒 Your password is analyzed locally in your browser. CyberShield does not store or upload your password.</p>
+      <div class="meter" role="progressbar" aria-label="Password strength" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" id="meterWrap"><div id="meterBar"></div></div>
+      <p class="level" id="level" aria-live="polite">Enter a password to begin.</p>
+    </div>
+  </div>
+</section>
+
+<section id="dashboard" class="sec alt">
+  <div class="wrap">
+    <h2>Analysis dashboard</h2>
+    <p class="empty" id="dashEmpty">Results appear here as you type.</p>
+    <div class="cols" id="dashCols" hidden>
+      <div class="glass">
+        <h3>Security checklist</h3>
+        <ul class="check" id="checklist"></ul>
+        <p class="note">Meeting every rule does not make a password strong. A long, unpredictable passphrase beats a short one that ticks all the boxes.</p>
+      </div>
+      <div class="glass">
+        <h3>Pattern analysis</h3>
+        <dl class="stats" id="stats"></dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="crack" class="sec">
+  <div class="wrap">
+    <h2>Crack-time estimate</h2>
+    <div class="glass">
+      <p class="empty" id="crackEmpty">Enter a password to see an estimate.</p>
+      <dl class="stats" id="crackStats" hidden></dl>
+      <p class="note">These figures come from zxcvbn and are approximations. Real attacks depend on the attacker's hardware, guessing strategy, and how the site hashes passwords (<abbr title="Slow hashes such as bcrypt or Argon2 make each guess expensive for attackers">slow hashing</abbr> helps a lot). Online scenarios assume rate limiting; offline scenarios assume the attacker stole a hash database.</p>
+    </div>
+  </div>
+</section>
+
+<section id="generator" class="sec alt">
+  <div class="wrap">
+    <h2>Secure password generator</h2>
+    <div class="glass">
+      <label class="lbl" for="mode">Mode</label>
+      <select id="mode" class="sel"><option value="pw">Random password</option><option value="pp">Passphrase (random words)</option></select>
+      <div class="field">
+        <output id="genOut" class="gen-out" aria-live="polite" for="len">—</output>
+        <button class="btn ghost" id="copy" type="button">Copy</button>
+        <button class="btn primary" id="regen" type="button">Regenerate</button>
+      </div>
+      <p class="level" id="genStrength"></p>
+      <div class="opts" id="pwOpts">
+        <label class="rng">Length: <b id="lenVal">20</b><input type="range" id="len" min="8" max="64" value="20"></label>
+        <label><input type="checkbox" id="oUp" checked> Uppercase</label>
+        <label><input type="checkbox" id="oLo" checked> Lowercase</label>
+        <label><input type="checkbox" id="oNum" checked> Numbers</label>
+        <label><input type="checkbox" id="oSym" checked> Symbols</label>
+        <label><input type="checkbox" id="oAmb"> Exclude <abbr title="Characters that look alike: 0, O, l, I">ambiguous</abbr> (0 O l I)</label>
+      </div>
+      <div class="opts" id="ppOpts" hidden>
+        <label class="rng">Words: <b id="wcVal">5</b><input type="range" id="wc" min="4" max="10" value="5"></label>
+        <label>Separator <select id="sep" class="sel"><option value="-">-</option><option value=".">.</option><option value="_">_</option><option value=" ">space</option></select></label>
+        <label><input type="checkbox" id="capW" checked> Capitalize</label>
+        <label><input type="checkbox" id="addNum" checked> Add a number</label>
+      </div>
+      <p class="note">Generated with <code>crypto.getRandomValues</code> and unbiased rejection sampling. Nothing is saved.</p>
+    </div>
+  </div>
+</section>
+
+<section id="breach" class="sec">
+  <div class="wrap">
+    <h2>Breached password check</h2>
+    <div class="glass">
+      <p>Check the password above against the Have I Been Pwned database. Your browser hashes it with <abbr title="SHA-1 is used here only to match the HIBP index, not to protect data">SHA-1</abbr> and sends only the <abbr title="k-anonymity: the service sees a 5-character hash prefix shared by hundreds of passwords, never the password itself">first 5 characters</abbr> of the hash. Matching happens locally.</p>
+      <button class="btn primary" id="breachBtn" type="button">Check for breaches</button>
+      <div id="breachOut" class="breach" aria-live="polite"><span class="empty">No check run yet.</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="recs" class="sec alt">
+  <div class="wrap">
+    <h2>Personalized recommendations</h2>
+    <ul class="recs" id="recList"><li class="empty">Enter a password to get tailored advice.</li></ul>
+    <button class="btn ghost" id="reportBtn" type="button">Download security report (.txt)</button>
+    <p class="note">The report contains scores and advice only. It never includes your password.</p>
+  </div>
+</section>
+
+<section id="tips" class="sec">
+  <div class="wrap">
+    <h2>Security tips</h2>
+    <div class="cards">
+      <article class="card"><h3>Build strong passwords</h3><p>Use 4+ random words or 14+ random characters. Length and unpredictability matter more than symbols.</p></article>
+      <article class="card"><h3>Never reuse passwords</h3><p>One breach exposes every account sharing that password. Attackers automate this as credential stuffing.</p></article>
+      <article class="card"><h3>Turn on two-factor authentication</h3><p>A second factor blocks most account takeovers even if your password leaks. Prefer an authenticator app or security key over SMS.</p></article>
+      <article class="card"><h3>Spot phishing</h3><p>Fake login pages steal passwords directly. Check the address bar, distrust urgent messages, and open sites yourself instead of using email links.</p></article>
+      <article class="card"><h3>Use a password manager</h3><p>It creates and remembers unique passwords, and it won't fill them on lookalike sites.</p></article>
+      <article class="card"><h3>Protect your email first</h3><p>Email resets every other account. Give it your strongest unique password and 2FA.</p></article>
+      <article class="card"><h3>Avoid common mistakes</h3><p>Names, birthdays, keyboard runs like qwerty, and "Password1!" patterns are among the first things attackers try.</p></article>
+      <article class="card"><h3>Keep accounts healthy</h3><p>Update software, review login alerts, remove unused accounts, and change passwords after any breach notice.</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="audit" class="sec alt">
+  <div class="wrap">
+    <h2>Account security self-audit</h2>
+    <div class="glass">
+      <p>Tick what you already do. Nothing is saved or sent.</p>
+      <ul class="check audit" id="auditList"></ul>
+      <div class="meter" role="progressbar" aria-label="Audit score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="auditWrap"><div id="auditBar"></div></div>
+      <p class="level" id="auditMsg" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section id="about" class="sec">
+  <div class="wrap">
+    <h2>About the project</h2>
+    <div class="glass">
+      <p><b>Project name:</b> CyberShield – Intelligent Password Strength Analyzer<br><b>Category:</b> Cybersecurity / Web Development</p>
+      <p><b>Purpose:</b> To educate users about password security and help them evaluate password strength through real-time analysis, secure password generation, and privacy-preserving breach checking.</p>
+      <ul class="feat">
+        <li>Real-time zxcvbn analysis with five strength levels</li>
+        <li>Crack-time estimates under several attack scenarios</li>
+        <li>Web Crypto password generator</li>
+        <li>HIBP breach check using k-anonymity</li>
+        <li>No backend, database, or password storage</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div><a class="logo" href="#home">CyberShield</a><p>Intelligent Password Strength Analyzer. Passwords are analyzed in your browser and never stored or uploaded.</p></div>
+    <nav aria-label="Footer"><a href="#home">Home</a> <a href="#checker">Checker</a> <a href="#generator">Generator</a> <a href="#tips">Tips</a> <a href="#about">About</a></nav>
+    <p class="small">© <span id="yr">2026</span> CyberShield. Security awareness: a unique password plus two-factor authentication on every account is your best defence.</p>
+  </div>
+</footer>
+
+<div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+
+<!-- zxcvbn: pinned version; the app falls back to a basic estimator if it cannot load -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/zxcvbn/4.4.2/zxcvbn.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
